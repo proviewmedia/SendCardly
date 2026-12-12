@@ -1,4 +1,4 @@
-var CACHE_NAME = 'sendr-v4';
+var CACHE_NAME = 'sendr-v5';
 var ASSETS = [
   '/',
   '/index.html',

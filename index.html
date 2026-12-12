@@ -91,7 +91,39 @@ if (window.location.search.indexOf('card=') > -1) {
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  if (location.search.indexOf('card=') === -1) {
+  // Your own visits: open sendrcards.com/?internal=1 once on each device and browser
+  // to stop counting them; ?internal=0 counts them again.
+  (function() {
+    var m = /[?&]internal=([01])/.exec(location.search);
+    try { if (m) { if (m[1] === '1') localStorage.setItem('sendr-internal', '1'); else localStorage.removeItem('sendr-internal'); } } catch (e) {}
+  })();
+  var gaInternal = false;
+  try { gaInternal = localStorage.getItem('sendr-internal') === '1'; } catch (e) {}
+  // Off on card links (privacy), on the dev review pages (?designs, ?og) and for your own visits.
+  window.sendrGA = location.search.indexOf('card=') === -1 && !/[?&](designs|og)(=|&|$)/.test(location.search) && !gaInternal;
+  // Each screen of the app counts as its own page: /cards/birthday, /studio/message, /send.
+  // Only the route goes to Google: occasion and design ids, never names or messages.
+  var GA_TITLES = { cards: 'Cards', card: 'Card detail', studio: 'Studio', send: 'Send', preview: 'Preview' };
+  var gaLastPath = null, gaLoc = null, gaTitle = null;
+  window.sendrPage = function() {
+    if (!window.sendrGA) return;
+    var parts = location.hash.replace(/^#\/?/, '').split('/').slice(0, 2).map(function(p) { return p.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24); }).filter(Boolean);
+    if (parts.length && !GA_TITLES[parts[0]]) parts = [];
+    var path = '/' + parts.join('/');
+    if (path === gaLastPath) return;
+    gaLastPath = path;
+    var title = parts.length ? GA_TITLES[parts[0]] + (parts[0] === 'studio' && parts[1] ? ': ' + parts[1] : '') + ' | Sendr' : document.title;
+    gaLoc = location.origin + path; gaTitle = title;
+    gtag('event', 'page_view', { page_location: gaLoc, page_title: title });
+  };
+  // Events are filed under the screen they happened on.
+  window.sendrTrack = function(name, params) {
+    if (!window.sendrGA) return;
+    var o = { page_location: gaLoc || location.origin + '/', page_title: gaTitle || document.title };
+    for (var k in params) o[k] = params[k];
+    gtag('event', name, o);
+  };
+  if (window.sendrGA) {
     var gaS = document.createElement('script');
     gaS.async = true;
     gaS.src = 'https://www.googletagmanager.com/gtag/js?id=G-P65EQM0R01';
@@ -99,7 +131,8 @@ if (window.location.search.indexOf('card=') > -1) {
     gtag('js', new Date());
     // Strip queries from the previous page too: after "Send one back" the previous page is a card link.
     var gaRef = document.referrer ? document.referrer.split(/[?#]/)[0] : '';
-    gtag('config', 'G-P65EQM0R01', { page_location: location.origin + location.pathname, page_referrer: gaRef });
+    gtag('config', 'G-P65EQM0R01', { page_location: location.origin + location.pathname, page_referrer: gaRef, send_page_view: false });
+    window.sendrPage();
   }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -6931,19 +6964,19 @@ function renderSend(app) {
   }
   if (navigator.share) {
     opts.appendChild(opt("share", "Share", "Send with any app on your phone", function() {
-      markSent();
+      markSent("share");
       navigator.share({ title: fromName() + " sent you a card", text: fromName() + " sent you a card", url: shareUrlNow() }).catch(function() {});
     }, true));
   }
-  opts.appendChild(opt("message", "Text message", "Opens your messages app", function() { markSent(); location.href = "sms:?&body=" + encodeURIComponent(fromName() + " sent you a card: " + shareUrlNow()); }));
+  opts.appendChild(opt("message", "Text message", "Opens your messages app", function() { markSent("text"); location.href = "sms:?&body=" + encodeURIComponent(fromName() + " sent you a card: " + shareUrlNow()); }));
   opts.appendChild(opt("mail", "Email", "Opens your email app", function() {
     var to = (state.recipientName || "").trim();
     var body = (to ? "Hi " + to + ",\n\n" : "") + fromName() + " made you a card on Sendr. Open it here:\n" + shareUrlNow() + "\n\nSent with Sendr";
-    markSent();
+    markSent("email");
     location.href = "mailto:?subject=" + encodeURIComponent(fromName() + " sent you a card") + "&body=" + encodeURIComponent(body);
   }));
   var copyBtn = opt(state.copied ? "check" : "link", state.copied ? "Link copied" : "Copy link", "Paste it anywhere", function() {
-    markSent();
+    markSent("copy_link");
     function done() { state.copied = true; render(); setTimeout(function() { state.copied = false; if (state.screen === "send") render(); }, 2500); }
     function manual() { var box = document.getElementById("sdLink"); if (box) { box.focus(); box.select(); } }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrlNow()).then(done, manual);
@@ -7156,7 +7189,7 @@ function getReply() {
   if (!r || typeof r !== "object") return null;
   return { to: typeof r.to === "string" ? r.to.slice(0, 40) : "", occ: typeof r.occ === "string" ? r.occ : null };
 }
-function clearReply() { try { sessionStorage.removeItem("sendr-reply"); } catch (e) {} }
+function clearReply() { try { sessionStorage.removeItem("sendr-reply"); sessionStorage.removeItem("sendr-reply-counted"); } catch (e) {} }
 function ensureStudio() {
   var reply = getReply();
   if (reply) {
@@ -7268,6 +7301,7 @@ function applyRoute() {
   var y = window.scrollY;
   render();
   if (state.screen !== "studio") window.scrollTo(0, keepScroll ? y : 0);
+  if (window.sendrPage) window.sendrPage();
 }
 window.addEventListener("hashchange", applyRoute);
 
@@ -7909,7 +7943,11 @@ function artThumb(d, scale) {
 }
 // After a card goes out, the next card starts clean: no old message, names, stickers or photo.
 // The Send screen keeps the sent card until then, so it can be sent again.
-function markSent() {
+function markSent(method) {
+  if (!state.sent && window.sendrTrack) {
+    var fd = state.frontDesign || {};
+    sendrTrack("card_sent", { method: method || "", occasion: fd.occasion || "", design_id: fd.id || "", reply: state.isReply ? "yes" : "no" });
+  }
   state.sent = true;
   try { localStorage.removeItem("sendr-draft-v1"); } catch (e) {}
 }
@@ -7928,7 +7966,12 @@ function startSending() {
 function startDesign(d) {
   var fromList = state.screen === "detail" || state.screen === "browse", fromOcc = state.detailFrom;
   var keep = state.changingCard && !state.sent;
-  if (!keep) { resetCard(); state.detailFrom = fromOcc; }
+  if (!keep) {
+    var replying = !!getReply();
+    resetCard(); state.detailFrom = fromOcc;
+    state.isReply = replying;
+    if (window.sendrTrack) sendrTrack("card_started", { occasion: d.occasion || "", design_id: d.id || "", reply: replying ? "yes" : "no" });
+  }
   state.changingCard = false;
   state.picking = false;
   state.studioFrom = fromList ? (fromOcc ? "#/cards/" + fromOcc : "#/cards") : "#/";
@@ -8232,8 +8275,14 @@ function renderOgArt(app) {
 }
 
 // ── INIT ──
+// A recipient tapped Send one back and landed here (card links themselves never load Analytics).
+if (!sharedData && getReply() && window.sendrTrack) {
+  try {
+    if (!sessionStorage.getItem("sendr-reply-counted")) { sessionStorage.setItem("sendr-reply-counted", "1"); sendrTrack("reply_started"); }
+  } catch (e) {}
+}
 if (/[?&]og(=|&|$)/.test(location.search)) { state.screen = "og"; }
-if (/[?&]designs(=|&|$)/.test(location.search)) { state.screen = "designs"; document.title = "Sendr design review"; }
+if (/[?&]designs(=|&|$)/.test(location.search)) { state.screen = "designs"; document.title = "Sendr design review"; var noIdx = document.querySelector('meta[name="robots"]'); if (!noIdx) { noIdx = document.createElement("meta"); noIdx.name = "robots"; document.head.appendChild(noIdx); } noIdx.content = "noindex"; }
 var resizeTimer;
 window.addEventListener("resize", function() {
   clearTimeout(resizeTimer);
