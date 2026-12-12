@@ -5065,10 +5065,13 @@ function isIOS() {
 function isInStandaloneMode() {
   return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 }
+// Asked only once someone has sent a card: a first-time visitor doesn't know Sendr yet,
+// and on a phone this bar pushed the page itself down.
 function shouldShowInstallBanner() {
   if (!isIOS()) return false;
   if (isInStandaloneMode()) return false;
   try {
+    if (localStorage.getItem('sendr-has-sent') !== '1') return false;
     var dismissed = localStorage.getItem('sc-install-dismissed');
     if (dismissed) {
       var daysSince = (Date.now() - parseInt(dismissed)) / (1000 * 60 * 60 * 24);
@@ -5085,14 +5088,16 @@ function renderInstallBanner(parent) {
   text.appendChild(h("p", { style: "font-size:13px;font-weight:600;margin:0" }, "Install Sendr"));
   text.appendChild(h("p", { style: "font-size:11px;color:var(--text3);margin:2px 0 0" }, "Tap Share then \"Add to Home Screen\""));
   banner.appendChild(text);
-  banner.appendChild(h("button", {
-    style: "background:none;border:none;color:var(--text3);font-size:18px;padding:4px 8px;flex-shrink:0",
+  var closeBtn = h("button", {
+    style: "background:none;border:none;color:var(--text3);width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:-10px",
     "aria-label": "Dismiss",
     onClick: function() {
       banner.style.display = "none";
       try { localStorage.setItem('sc-install-dismissed', String(Date.now())); } catch(e) {}
     }
-  }, "x"));
+  });
+  closeBtn.appendChild(icon("x", 18));
+  banner.appendChild(closeBtn);
   parent.appendChild(banner);
 }
 
@@ -7949,7 +7954,7 @@ function markSent(method) {
     sendrTrack("card_sent", { method: method || "", occasion: fd.occasion || "", design_id: fd.id || "", reply: state.isReply ? "yes" : "no" });
   }
   state.sent = true;
-  try { localStorage.removeItem("sendr-draft-v1"); } catch (e) {}
+  try { localStorage.removeItem("sendr-draft-v1"); localStorage.setItem("sendr-has-sent", "1"); } catch (e) {}
 }
 function resetCard() {
   try { localStorage.removeItem("sendr-draft-v1"); } catch (e) {}
