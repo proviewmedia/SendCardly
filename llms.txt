@@ -1,0 +1,23 @@
+# Sendr
+
+> Sendr is a free website for sending illustrated digital greeting cards. Pick a card, write a note, style the envelope, and send it by text, email or a link. The card opens like a real one: the envelope opens and the card flips over. No account, no app, no ads.
+
+- Free: every card and every feature costs nothing to send.
+- No sign-up: open the site, make a card, send it.
+- Works in any browser on any phone or computer. The recipient doesn't need an app or an account either.
+- Private: a card lives in its link. Sendr doesn't store cards, messages, names or photos.
+- 260 illustrated card designs across 10 occasions: birthday, thank you, love, just because, congratulations, miss you, sympathy, get well, new baby and holidays (including Christmas, Hanukkah and New Year cards).
+- Recipients can send one back with a tap.
+
+## Pages
+
+- [Sendr home](https://www.sendrcards.com/): what Sendr is and how it works
+- [Browse all cards](https://www.sendrcards.com/#/cards): every design, by occasion
+- [Holiday cards](https://www.sendrcards.com/#/cards/holiday): Christmas, Hanukkah, New Year and winter cards
+- [Birthday cards](https://www.sendrcards.com/#/cards/birthday)
+- [Thank you cards](https://www.sendrcards.com/#/cards/thanks)
+
+## Optional
+
+- [Privacy policy](https://www.sendrcards.com/privacy.html)
+- [Terms of use](https://www.sendrcards.com/terms.html)

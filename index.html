@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<script>document.documentElement.className += " js";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content"/>
 <title>Sendr | Free Greeting Cards That Open Like the Real Thing</title>
-<meta name="description" content="Free illustrated greeting cards for every occasion. Pick a design, write your note, style the envelope and send it by text, email or link. No account, no app."/>
+<meta name="description" content="Free illustrated greeting cards for birthdays, thank yous, holidays and every occasion. Pick a design, write your note, style the envelope and send it by text, email or link. No account, no app."/>
 <meta name="keywords" content="free digital greeting cards, send greeting cards online free, last minute birthday card, digital birthday card, free e-card maker, send a card instantly, custom greeting card online, free wedding card, thank you card online, long distance relationship card, digital card creator, free card maker no sign up, send greeting card via text, personalized digital card, online card maker free, greeting card app free, virtual greeting card, instant greeting card"/>
 <meta name="application-name" content="Sendr"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -42,7 +43,7 @@
   "@type": "WebApplication",
   "name": "Sendr",
   "url": "https://www.sendrcards.com",
-  "description": "Free illustrated greeting cards for every occasion. Pick a design, write your note, style the envelope and send it by text, email or link. No account, no app.",
+  "description": "Free illustrated greeting cards for birthdays, thank yous, holidays and every occasion. Pick a design, write your note, style the envelope and send it by text, email or link. No account, no app.",
   "applicationCategory": "LifestyleApplication",
   "operatingSystem": "Any",
   "offers": {
@@ -193,6 +194,8 @@ input, textarea { font-family: 'Outfit', sans-serif; }
 textarea:focus, input:focus { outline: none; border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(26,26,26,0.06) !important; }
 
 /* ═══ Home page (Givingli-inspired: cream, espresso, one signal color, huge grotesk) ═══ */
+.js .static-page { display: none; }
+.static-page { max-width: 640px; margin: 0 auto; padding: 32px 20px; font-family: 'Instrument Sans', system-ui, sans-serif; color: #2B1B12; line-height: 1.5; }
 .mk { background: var(--cream); color: var(--ink); font-family: 'Instrument Sans', sans-serif; min-height: 100vh; overflow-x: hidden; overflow-x: clip; }
 .mk a { color: inherit; text-decoration: none; }
 .mk-eyebrow { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
@@ -611,7 +614,57 @@ body.st-lock { overflow: hidden; }
   <filter id="sg-wob" filterUnits="userSpaceOnUse" x="-60" y="-60" width="480" height="600"><feTurbulence type="turbulence" baseFrequency="0.028" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
   <filter id="sg-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.005 0.04" numOctaves="4" seed="9" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="0.55" intercept="0.6"/><feFuncG type="linear" slope="0.55" intercept="0.6"/><feFuncB type="linear" slope="0.55" intercept="0.6"/></feComponentTransfer></filter>
 </defs></svg>
-<div id="app"></div>
+<div id="app">
+<!-- The page as plain HTML, for search engines and AI tools that don't run JavaScript.
+     The app replaces all of this when it starts. Keep it in step with the home page copy. -->
+<main class="static-page">
+  <header><a href="/"><strong>Sendr</strong></a> <a href="/#/cards">Send a card</a></header>
+  <h1>Say it with a card, instantly.</h1>
+  <p>Beautiful cards for birthdays, thank yous and every moment in between. Write a note, send it by text or email, and watch it open like the real thing.</p>
+  <p><a href="/#/cards">Browse cards</a></p>
+
+  <h2>There&rsquo;s a card for that.</h2>
+  <p>260 illustrated cards across 10 occasions:</p>
+  <ul>
+    <li><a href="/#/cards/birthday">Birthday cards</a></li>
+    <li><a href="/#/cards/thanks">Thank you cards</a></li>
+    <li><a href="/#/cards/love">Love cards</a></li>
+    <li><a href="/#/cards/just">Just because cards</a></li>
+    <li><a href="/#/cards/congrats">Congratulations cards</a></li>
+    <li><a href="/#/cards/miss">Miss you cards</a></li>
+    <li><a href="/#/cards/sympathy">Sympathy cards</a></li>
+    <li><a href="/#/cards/getwell">Get well cards</a></li>
+    <li><a href="/#/cards/baby">New baby cards</a></li>
+    <li><a href="/#/cards/holiday">Holiday cards</a>, including Christmas, Hanukkah and New Year cards</li>
+  </ul>
+
+  <h2>Three steps. About a minute.</h2>
+  <ol>
+    <li><h3>Pick a card</h3><p>Start from an illustrated design or drop in a photo of your own.</p></li>
+    <li><h3>Write your note</h3><p>Say what you mean. Starter lines help when the words won&rsquo;t come.</p></li>
+    <li><h3>Send it</h3><p>Text it, email it or share the link. It opens in any browser, no app needed.</p></li>
+  </ol>
+
+  <h2>Your photo, made into a card.</h2>
+  <p>Pick a favorite from your camera roll. It lands on the front of the card, framed and ready, with room for your note inside.</p>
+
+  <h2>All of the feeling. None of the fuss.</h2>
+  <ul>
+    <li><strong>Free, always.</strong> Every card and every feature costs nothing to send.</li>
+    <li><strong>No account.</strong> No sign-up and no password. Open it, make a card, send it.</li>
+    <li><strong>Opens anywhere.</strong> Your card arrives as a link that works on any phone or computer.</li>
+    <li><strong>Nothing to install.</strong> It runs in the browser. Add it to your home screen if you like.</li>
+  </ul>
+
+  <h2>They crossed your mind. Let them know.</h2>
+  <p>Every card is free to make and send. No account, no app, no ads.</p>
+  <p>Your card lives in its link. We don&rsquo;t store cards, messages, names or photos.</p>
+  <footer>
+    <a href="/privacy.html">Privacy policy</a> &middot; <a href="/terms.html">Terms of use</a> &middot; <a href="mailto:proviewmediaco@gmail.com">Contact</a>
+    <p>&copy; 2026 Sendr. A Proview Studio project.</p>
+  </footer>
+</main>
+</div>
 <script>
 // ═══════════════════════════════════════
 // Sendr — Pure Vanilla JS
